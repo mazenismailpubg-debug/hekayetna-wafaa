@@ -1,0 +1,587 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حكايتنا - وفاء</title>
+<meta name="claude:search" content="A romantic surprise page for Wafaa: open an envelope, read a letter, enter a secret word, then see a love counter, dates, messages, a gift box and memories.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=El+Messiri:wght@400;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+box-sizing:border-box;
+--w:#6b0f24;
+--d:#2e030d;
+--p:#f8f1e6;
+--b:#e8dcc8;
+padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+background:var(--d)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Cairo,sans-serif;
+background:radial-gradient(circle at 50% 30%,#6b0f24,#2e030d 75%) fixed #2e030d;
+color:var(--w);
+min-height:100vh;
+text-align:center;
+overflow-x:hidden
+}
+.en{font-family:"Cormorant Garamond",serif;direction:ltr}
+.screen{display:none;max-width:430px;margin:auto;padding:24px 16px}
+.on{display:block}
+h1{color:var(--p);font-weight:500;font-size:2.4rem}
+#env{
+display:block;width:280px;height:185px;margin:40px auto;
+position:relative;background:#7d1430;border:0;cursor:pointer;
+box-shadow:0 20px 40px #0008
+}
+#env i{
+position:absolute;inset:0;background:#93203d;
+clip-path:polygon(0 0,100% 0,50% 62%);
+transform-origin:top;transition:.7s;z-index:2
+}
+#env b{
+position:absolute;left:50%;top:55%;
+transform:translate(-50%,-50%);
+font-size:58px;z-index:3;filter:sepia(1) saturate(2)
+}
+#env u{
+position:absolute;inset:14px 18px;
+background:var(--p);transition:1s .5s
+}
+#env.open i{transform:rotateX(180deg);z-index:0}
+#env.open u{transform:translateY(-110px)}
+#env.open b{opacity:0}
+#env u{z-index:1}
+#env b{z-index:4}
+#env i{z-index:3}
+#env.open i{z-index:0}
+#env::after{
+content:'';
+position:absolute;inset:0;background:#7d1430;
+clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);
+z-index:2
+}
+.paper{
+background:var(--p);border:3px dashed #d9c8a9;
+border-radius:12px;min-height:70vh;padding:50px 20px 24px;
+margin-top:40px;position:relative;display:flex;
+flex-direction:column;box-shadow:0 20px 40px #0008
+}
+.seal{position:absolute;top:-42px;left:0;right:0;font-size:64px}
+#typed{
+white-space:pre-line;font-size:1.25rem;
+line-height:2;margin:20px 0;flex:1
+}
+button{font-family:Cairo,sans-serif;cursor:pointer}
+.btn{
+background:var(--w);color:#fff;border:1px solid #c9a46a;
+border-radius:30px;padding:8px 38px;font-size:1rem;
+margin:10px auto;display:inline-block
+}
+input,textarea{
+width:100%;font:inherit;text-align:center;padding:12px;
+border-radius:30px;border:2px solid #c9a46a;
+background:var(--p);color:var(--w)
+}
+textarea{
+border:1px solid var(--b);border-radius:14px;
+margin-top:10px;background:#fff
+}
+.card{
+background:var(--p);border-radius:18px;
+padding:18px 14px;margin:16px 0;
+border:1px solid #c9a46a
+}
+h2{font-size:1.15rem;margin-bottom:14px}
+.count{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count div{
+background:#f0e6d6;border:1px solid var(--b);
+border-radius:10px;padding:8px 0;font-size:.75rem
+}
+.count b{display:block;font-size:1.5rem}
+.date{text-align:right;border-right:2px solid var(--b);padding-right:14px;margin-bottom:10px}
+.msg{
+background:var(--b);border-radius:14px;
+padding:8px 12px;margin:8px 0;text-align:right;
+width:85%;margin-right:auto
+}
+.msg.her{background:#ecd6d9;margin:8px 0 8px auto}
+.msg small{display:block;opacity:.6}
+.who button{
+border:1px solid var(--b);background:#fff;color:var(--w);
+border-radius:20px;padding:4px 18px
+}
+.who .sel{background:var(--w);color:#fff}
+#gift{
+background:none;border:0;width:170px;height:130px;
+position:relative;margin:30px auto 8px;display:block
+}
+#gift span{
+position:absolute;left:0;right:0;bottom:0;height:100px;
+background:linear-gradient(90deg,#7d1430 43%,#e4c48a 43% 57%,#7d1430 57%);
+border-radius:8px
+}
+#gift span+span{
+height:34px;bottom:96px;left:-8px;right:-8px;transition:.6s
+}
+#gift.open span+span{transform:translateY(-55px) rotate(-18deg)}
+.photo{
+background:#fff;padding:10px 10px 6px;border-radius:8px;
+margin-bottom:14px;box-shadow:0 6px 16px #0002
+}
+.photo div{
+aspect-ratio:4/5;
+background:linear-gradient(#4b3b55,#c9806f 60%,#2b1a22);
+display:flex;align-items:center;justify-content:center;
+font-size:70px;border-radius:4px
+}
+.h{
+position:fixed;top:-30px;pointer-events:none;
+animation:f 4s linear forwards;z-index:9
+}
+@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+.photo img{width:100%;display:block;border-radius:4px}
+.photo{transform:rotate(-1.5deg)}
+.photo:nth-of-type(even){transform:rotate(1.5deg)}
+#env{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{translate:0 -12px}}
+.seal,.beat,h1+h2{display:block;animation:beat 1.2s infinite}
+@keyframes beat{15%,45%{scale:1.18}30%{scale:1}}
+.on{animation:in .8s}
+@keyframes in{from{opacity:0;scale:.94}}
+.card{transition:opacity .8s,translate .8s}
+.card.wait{opacity:0;translate:0 40px}
+.msg{animation:in .5s}
+#gift:not(.open){animation:shake 2s infinite}
+@keyframes shake{
+5%,15%{rotate:-6deg}
+10%,20%{rotate:6deg}
+25%{rotate:0deg}
+}
+#sur:not([hidden]){animation:in 1s}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;transition:none!important}
+}
+.card{
+box-shadow:0 10px 30px #0006,
+inset 0 0 0 4px #f8f1e6,
+inset 0 0 0 5px #c9a46a88
+}
+h1{text-shadow:0 0 18px #ff8fab;animation:glow 2.5s infinite alternate}
+@keyframes glow{to{text-shadow:0 0 34px #ff5c8a}}
+.up{
+position:fixed;bottom:-30px;pointer-events:none;
+opacity:.5;animation:up 7s linear forwards;z-index:8
+}
+@keyframes up{to{transform:translate(30px,-110vh);opacity:0}}
+.pop{
+position:fixed;pointer-events:none;z-index:10;
+animation:pop .9s ease-out forwards
+}
+@keyframes pop{to{translate:var(--x) var(--y);opacity:0;scale:1.6}}
+.why button{
+background:none;border:0;font-size:2rem;
+padding:4px;animation:beat 1.4s infinite
+}
+#quote,#reason{min-height:2em;font-size:1.1rem;font-weight:700;margin-top:8px}
+.glow{line-height:2.2;animation:halo 2s infinite alternate}
+@keyframes halo{to{box-shadow:0 0 35px #ff7aa2}}
+#map{position:relative;text-align:right;padding-right:28px}
+#line{
+position:absolute;right:7px;top:0;width:4px;height:0;
+background:linear-gradient(#c9a46a,#d6335c);
+border-radius:4px;transition:height .4s
+}
+.stop{
+position:relative;background:#f0e6d6;border-radius:12px;
+padding:12px;margin-bottom:45px;opacity:0;
+translate:-30px 0;transition:.6s
+}
+.stop.seen{opacity:1;translate:0}
+.stop:before{
+content:'❤';position:absolute;right:-27px;top:12px;
+color:#d6335c;font-size:1.3rem
+}
+#ask{min-height:230px}
+#no{position:relative;transition:translate .2s;touch-action:none}
+body,button,input,textarea{font-family:'El Messiri',Cairo,sans-serif}
+button.en{font-family:'Cormorant Garamond',serif}
+h2:not(.en),#typed,#quote,#reason,#ans,.photo p,.glow p{
+font-family:'Aref Ruqaa','El Messiri',serif
+}
+h2:not(.en){font-size:1.5rem}
+#typed,#quote,.photo p,.glow p{font-size:1.35rem;line-height:2}
+</style>
+</head>
+
+<body>
+
+<section class="screen on" id="s1" style="padding-top:18vh">
+<h1 class="en">Open it</h1>
+<button id="env" aria-label="افتحي الظرف">
+<u></u><i></i><b>💛</b>
+</button>
+</section>
+
+<section class="screen" id="s2">
+<div class="paper">
+<div class="seal">❤️</div>
+<h2 class="en">TO MY FAV PERSON</h2>
+<p id="typed"></p>
+<button class="btn en" id="next">next</button>
+</div>
+</section>
+
+<section class="screen" id="s3" style="padding-top:30vh">
+<p class="en" style="color:var(--p);margin-bottom:12px;letter-spacing:2px">
+ENTER THE SECRET CODE
+</p>
+<input id="pw" inputmode="numeric" maxlength="4" placeholder="اكتبي كلمة السر..." aria-label="كلمة السر">
+<button class="btn en" id="go">open it</button>
+<p id="err" style="color:#ffc9d2" aria-live="polite"></p>
+</section>
+
+<section class="screen" id="s4">
+
+<p style="color:#c9a46a">─── ♥ ───</p>
+<h1 class="en">Our Story</h1>
+<h2 style="color:#fff" id="names"></h2>
+<p style="color:var(--b)">المكان الصغير اللي بيجمع حكايتنا ❤️</p>
+
+<button class="btn" id="music">🎵 عيشت معاك حكايات</button>
+<p id="nosong" hidden>
+<a style="color:#ffc9d2" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=%D8%AA%D8%A7%D9%85%D8%B1+%D8%B9%D8%A7%D8%B4%D9%88%D8%B1+%D8%B9%D9%8A%D8%B4%D8%AA+%D9%85%D8%B9%D8%A7%D9%83+%D8%AD%D9%83%D8%A7%D9%8A%D8%A7">
+اسمعيها على يوتيوب
+</a>
+</p>
+
+<audio id="song" src="song.mp3" loop preload="none"></audio>
+
+<div class="card">
+<h2>بدايتنا</h2>
+<div class="count">
+<div>يوم<b id="cd">0</b></div>
+<div>ساعة<b id="ch">0</b></div>
+<div>دقيقة<b id="cm">0</b></div>
+<div>ثانية<b id="cs">0</b></div>
+</div>
+<p style="font-size:.85rem;margin-top:12px">كل ثانية بتعدي وانتي في قلبي ❤️</p>
+</div>
+
+<div class="card">
+<h2>🗺️ خريطة حكايتنا</h2>
+<div id="map">
+<i id="line"></i>
+<div class="stop">✨ <b>1/11/2025</b><br>اول يوم اتعرفنا على بعض</div>
+<div class="stop">❤️ <b>7/11/2025</b><br>اول مرة اقولك بحبك</div>
+<div class="stop">🎂 <b>23/3</b><br>يوم ما اتولدت أحلى واحدة</div>
+<div class="stop">📍 <b>والباقي جاي</b><br>لسه أماكن كتير هنروحها سوا</div>
+</div>
+</div>
+
+<div class="card">
+<h2 class="en">Messages</h2>
+<div id="list"></div>
+<hr style="border-color:#fff3;margin:12px 0">
+<div class="who">
+<button class="sel">مازن</button>
+<button>وفاء</button>
+</div>
+<textarea id="txt" rows="2" placeholder="اكتبيلي رسالة هنا لو عايزة..."></textarea>
+<button class="btn" id="send">إرسال ❤️</button>
+</div>
+
+<div class="card">
+<h2>🎁 مفاجأة صغيرة</h2>
+<button id="gift" aria-label="افتحي الهدية">
+<span></span><span></span>
+</button>
+<p id="tap">دوسي عليها</p>
+<div class="photo" id="sur" hidden>
+<img src="p2.jpg" alt="ورد">
+<p>عايز اقولك ان دا احسن قرار اخدته في حياتي ❤️</p>
+</div>
+</div>
+
+<div class="card">
+<h2>💌 كلام من قلبي</h2>
+<p id="quote" aria-live="polite">من يوم ما عرفتك وأنا بقيت أستنى بكرة</p>
+</div>
+
+<div class="card">
+<h2>ليه بحبك؟</h2>
+<p>دوسي على كل قلب 👇</p>
+<div class="why">
+<button data-t="عشان ضحكتك بتصلّح يومي كله">❤️</button>
+<button data-t="عشان معاكي ببقى على طبيعتي">💗</button>
+<button data-t="عشان قلبك أحن حاجة عرفتها">💖</button>
+<button data-t="عشان حتى سكوتك وحشني">💕</button>
+<button data-t="عشان انتي وفاء، ودي لوحدها كفاية">💘</button>
+</div>
+<p id="reason" aria-live="polite"></p>
+</div>
+
+<div class="card">
+<h2>ذكرياتنا المستقبلية ✨</h2>
+<div class="photo">
+<img src="p1.jpg" alt="حلم">
+<p>يوم فرحنا، وإيدي في إيدك 🤍</p>
+</div>
+<div class="photo">
+<img src="p3.jpg" alt="حلم">
+<p>بيت دافي يجمعنا، وأنا أمانك 🏡</p>
+</div>
+<div class="photo">
+<img src="p4.jpg" alt="حلم">
+<p>وسنين كتير أحبك فيها زي أول يوم ❤️</p>
+</div>
+</div>
+
+<div class="card glow">
+<h2>وآخر كلمة 🤍</h2>
+<p>
+يا وفاء، لو رجع بيا الزمن هختارك تاني من أول يوم.<br>
+انتي مش بس حبيبتي، انتي أماني وفرحتي.<br>
+كل سنة وانتي في قلبي ❤️<br>
+<b>مازن</b>
+</p>
+</div>
+
+<div class="card" id="ask">
+<h2>هتفضلي معايا؟ 🥺</h2>
+<button class="btn" id="yes">أيوه ❤️</button>
+<button class="btn" id="no">لأ</button>
+<p id="ans" aria-live="polite"></p>
+</div>
+
+</section>
+
+<script>
+const ME="مازن", $=id=>document.getElementById(id);
+const show=id=>{
+document.querySelectorAll('.screen').forEach(
+s=>s.classList.toggle('on',s.id===id)
+);
+scrollTo(0,0)
+};
+
+function hearts(n){
+for(let i=0;i<n;i++){
+const h=document.createElement('span');
+h.className='h';
+h.textContent=['❤️','💗','💕','🤍'][i%4];
+h.style.left=Math.random()*95+'vw';
+h.style.animationDelay=Math.random()*1.5+'s';
+document.body.append(h);
+setTimeout(()=>h.remove(),6000)
+}
+}
+
+$('names').textContent=ME+' ❤️ وفاء';
+
+$('env').onclick=()=>{
+$('env').classList.add('open');
+hearts(30);
+setTimeout(()=>{
+show('s2');
+const t=Array.from('مش عارف رد فعلك هيبقى إيه...\nبس عملتلك حاجة مخصوص عشانك\n❤️');
+let i=0;
+const k=setInterval(()=>{
+$('typed').textContent+=t[i++];
+if(i>=t.length)clearInterval(k)
+},70)
+},1700)
+};
+
+$('next').onclick=()=>show('s3');
+
+$('go').onclick=()=>{
+const v=$('pw').value.trim().toLowerCase();
+if(v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))==='2303'){
+show('s4');
+hearts(30)
+}else{
+$('err').textContent='مش دي، جربي تاني 🙈 (تلميح: يوم ميلادك 🎂)'
+}
+};
+
+$('pw').onkeydown=e=>{
+if(e.key==='Enter')$('go').click()
+};
+
+function tick(){
+const s=Math.max(0,Math.floor((Date.now()-new Date(2025,10,1))/1000));
+$('cd').textContent=Math.floor(s/86400);
+$('ch').textContent=Math.floor(s/3600)%24;
+$('cm').textContent=Math.floor(s/60)%60;
+$('cs').textContent=s%60
+}
+tick();
+setInterval(tick,1000);
+
+function add(who,text){
+const d=document.createElement('div');
+d.className='msg'+(who==='وفاء'?' her':'');
+const a=document.createElement('small');
+a.textContent=who;
+d.append(a,text);
+$('list').append(d)
+}
+
+[
+'كل لحظة معاكي بتفرق معايا',
+'مهما عدى الوقت عمري ما هبطل احبك ❤️❤️',
+'حبيت اعملك المفاجأة دي عشان كل اللحظات الحلوة ما بينا تبقى هنا 😂❤️',
+'بحبك جداا ❤️❤️❤️'
+].forEach(t=>add(ME,t));
+
+let saved=[];
+try{
+saved=JSON.parse(localStorage.getItem('msgs'))||[]
+}catch(e){}
+
+saved.forEach(m=>add(m[0],m[1]));
+
+let who=ME;
+const bs=document.querySelectorAll('.who button');
+
+bs.forEach(b=>b.onclick=()=>{
+who=b.textContent;
+bs.forEach(x=>x.classList.toggle('sel',x===b))
+});
+
+$('send').onclick=()=>{
+const t=$('txt').value.trim();
+if(!t)return;
+add(who,t);
+saved.push([who,t]);
+try{
+localStorage.setItem('msgs',JSON.stringify(saved))
+}catch(e){}
+$('txt').value=''
+};
+
+$('gift').onclick=()=>{
+$('gift').classList.add('open');
+$('tap').hidden=true;
+$('sur').hidden=false;
+hearts(45)
+};
+
+const song=$('song');
+const miss=()=>$('nosong').hidden=false;
+const play=()=>song.play().catch(miss);
+song.onerror=miss;
+song.play().catch(()=>{});
+
+$('env').addEventListener('click',play);
+
+$('music').onclick=()=>{
+song.paused?play():song.pause()
+};
+
+setInterval(()=>{
+if(!document.hidden)hearts(1)
+},900);
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+if(e.isIntersecting){
+e.target.classList.remove('wait');
+io.unobserve(e.target)
+}
+}));
+
+document.querySelectorAll('.card').forEach(c=>{
+c.classList.add('wait');
+io.observe(c)
+});
+
+const say=(el,t)=>{
+el.textContent=t;
+el.animate([
+{opacity:0,transform:'translateY(12px)'},
+{opacity:1,transform:'none'}
+],600)
+};
+
+const quotes=[
+'من يوم ما عرفتك وأنا بقيت أستنى بكرة',
+'انتي أحلى صدفة حصلتلي',
+'وجودك بيخلي الأيام العادية عيد',
+'لو الحب كلام، فأنا لسه ما قلتش حاجة',
+'قلبي عارف طريقه ليكي'
+];
+
+let q=0;
+setInterval(()=>{
+say($('quote'),quotes[++q%quotes.length])
+},3500);
+
+document.querySelectorAll('.why button').forEach(b=>{
+b.onclick=()=>say($('reason'),b.dataset.t)
+});
+
+setInterval(()=>{
+if(document.hidden)return;
+const h=document.createElement('span');
+h.className='up';
+h.textContent=['💗','✨','🤍','🌹'][Math.floor(Math.random()*4)];
+h.style.left=Math.random()*90+'vw';
+document.body.append(h);
+setTimeout(()=>h.remove(),7000)
+},1100);
+
+document.addEventListener('pointerdown',e=>{
+for(let i=0;i<6;i++){
+const h=document.createElement('span');
+h.className='pop';
+h.textContent='❤️';
+h.style.cssText=`left:${e.clientX-8}px;top:${e.clientY-10}px;--x:${Math.cos(i)*60}px;--y:${Math.sin(i)*60}px`;
+document.body.append(h);
+setTimeout(()=>h.remove(),900)
+}
+});
+
+function draw(){
+const m=$('map').getBoundingClientRect();
+if(!m.height)return;
+const y=innerHeight*.8;
+$('line').style.height=Math.max(0,Math.min(m.height,y-m.top))+'px';
+document.querySelectorAll('.stop').forEach(s=>{
+if(s.getBoundingClientRect().top<y)s.classList.add('seen')
+})
+}
+
+addEventListener('scroll',draw,{passive:true});
+setInterval(draw,500);
+
+let tries=0;
+
+const flee=e=>{
+e.preventDefault();
+const x=(Math.random()<.5?-1:1)*(30+Math.random()*70);
+const y=20+Math.random()*70;
+$('no').style.translate=x+'px '+y+'px';
+$('ans').textContent=[
+'مفيش لأ 😂',
+'حاولي تاني 🙈',
+'الزرار ده بايظ يا وفاء',
+'قولي أيوه بقى ❤️'
+][tries++%4]
+};
+
+['pointerenter','pointerdown','click'].forEach(n=>{
+$('no').addEventListener(n,flee)
+});
+
+$('yes').onclick=()=>{
+$('no').hidden=true;
+$('ans').textContent='وأنا عمري ما هسيبك ❤️ بحبك يا وفاء';
+hearts(60)
+};
+</script>
+
+</body>
+</html>
