@@ -1,5 +1,5 @@
 -- Run this setup in the Supabase SQL Editor.
--- Then choose a long shared passphrase privately and run the commented
+-- Then choose a shared passphrase of 8 to 72 UTF-8 bytes privately and run the commented
 -- INSERT below after replacing its placeholder. Never commit the passphrase.
 
 create schema if not exists extensions;
@@ -13,6 +13,9 @@ create table if not exists public.messages (
   body text not null check (char_length(btrim(body)) between 1 and 1000),
   created_at timestamptz not null default now()
 );
+
+create index if not exists messages_created_id_idx
+  on public.messages (created_at desc, id desc);
 
 alter table public.messages enable row level security;
 
