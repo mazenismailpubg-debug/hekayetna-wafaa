@@ -293,8 +293,7 @@ ENTER THE SECRET CODE
 <button class="sel">مازن</button>
 <button>وفاء</button>
 </div>
-<textarea id="txt" rows="2" placeholder="اكتبيلي رسالة هنا لو عايزة..."></textarea>
-<input id="messagePasscode" type="password" maxlength="72" autocomplete="current-password" placeholder="كلمة السر المشتركة" aria-label="كلمة السر المشتركة">
+<textarea id="txt" rows="2" maxlength="1000" placeholder="اكتبيلي رسالة هنا لو عايزة..."></textarea>
 <button class="btn" id="send">إرسال ❤️</button>
 <p id="messageStatus" role="status" aria-live="polite"></p>
 </div>
@@ -494,28 +493,31 @@ messagesLoading=false
 
 $('send').onclick=async()=>{
 const text=$('txt').value.trim();
-const passcode=$('messagePasscode').value;
-if(!text||!passcode){
-$('messageStatus').textContent='اكتبي الرسالة وكلمة السر المشتركة.';
+if(!text){
+$('messageStatus').textContent='اكتبي الرسالة الأول.';
 return
 }
 const button=$('send');
 button.disabled=true;
 $('messageStatus').textContent='جارٍ إرسال الرسالة...';
 try{
-const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/send_message',{
+const response=await fetch(SUPABASE_URL+'/rest/v1/messages?select=id,author,body,created_at',{
 method:'POST',
-headers:{...messageHeaders,'Content-Type':'application/json'},
-body:JSON.stringify({p_author:who,p_text:text,p_passcode:passcode})
+headers:{...messageHeaders,'Content-Type':'application/json','Prefer':'return=representation'},
+body:JSON.stringify({author:who,body:text})
 });
 if(!response.ok)throw new Error('Message submission failed: '+response.status+' '+await response.text());
+const inserted=await response.json();
+inserted.forEach(message=>{
+const id=String(message.id);
+const exists=Array.from($('list').querySelectorAll('[data-message-id]'),d=>d.dataset.messageId).includes(id);
+if(!exists)add(message.author,message.body,id)
+});
 $('txt').value='';
-$('messagePasscode').value='';
-const loaded=await loadSharedMessages();
-$('messageStatus').textContent=loaded?'اترسلت رسالتك ❤️':'اترسلت الرسالة، لكن تعذر تحديث قائمة الرسائل.';
+$('messageStatus').textContent='اترسلت رسالتك ❤️';
 }catch(error){
 console.error('Unable to send shared message',error);
-$('messageStatus').textContent='ماقدرناش نرسل الرسالة. تأكدي من كلمة السر وإعداد Supabase.';
+$('messageStatus').textContent='ماقدرناش نرسل الرسالة. تأكدي من اتصال الإنترنت وإعداد Supabase.';
 }finally{
 button.disabled=false
 }
