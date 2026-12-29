@@ -294,7 +294,9 @@ ENTER THE SECRET CODE
 <button>وفاء</button>
 </div>
 <textarea id="txt" rows="2" placeholder="اكتبيلي رسالة هنا لو عايزة..."></textarea>
+<input id="messagePasscode" type="password" maxlength="72" autocomplete="current-password" placeholder="كلمة السر المشتركة" aria-label="كلمة السر المشتركة">
 <button class="btn" id="send">إرسال ❤️</button>
+<p id="messageStatus" role="status" aria-live="polite"></p>
 </div>
 
 <div class="card">
@@ -364,6 +366,8 @@ ENTER THE SECRET CODE
 
 <script>
 const ME="مازن", $=id=>document.getElementById(id);
+const SUPABASE_URL="https://ecpzxelmungwpublxfwi.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_j3CdNM2O61vOE2WShOgvKw_BOycua_m";
 const show=id=>{
 document.querySelectorAll('.screen').forEach(
 s=>s.classList.toggle('on',s.id===id)
@@ -427,9 +431,10 @@ $('cs').textContent=s%60
 tick();
 setInterval(tick,1000);
 
-function add(who,text){
+function add(who,text,id){
 const d=document.createElement('div');
 d.className='msg'+(who==='وفاء'?' her':'');
+if(id)d.dataset.messageId=id;
 const a=document.createElement('small');
 a.textContent=who;
 d.append(a,text);
@@ -443,13 +448,6 @@ $('list').append(d)
 'بحبك جداا ❤️❤️❤️'
 ].forEach(t=>add(ME,t));
 
-let saved=[];
-try{
-saved=JSON.parse(localStorage.getItem('msgs'))||[]
-}catch(e){}
-
-saved.forEach(m=>add(m[0],m[1]));
-
 let who=ME;
 const bs=document.querySelectorAll('.who button');
 
@@ -458,16 +456,73 @@ who=b.textContent;
 bs.forEach(x=>x.classList.toggle('sel',x===b))
 });
 
-$('send').onclick=()=>{
-const t=$('txt').value.trim();
-if(!t)return;
-add(who,t);
-saved.push([who,t]);
-try{
-localStorage.setItem('msgs',JSON.stringify(saved))
-}catch(e){}
-$('txt').value=''
+const messageHeaders={
+apikey:SUPABASE_PUBLISHABLE_KEY,
+Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY
 };
+let messagesLoading=false;
+
+async function loadSharedMessages(){
+if(messagesLoading)return true;
+messagesLoading=true;
+try{
+const query=new URLSearchParams({
+select:'id,author,body,created_at',
+order:'created_at.desc,id.desc',
+limit:'200'
+});
+const response=await fetch(SUPABASE_URL+'/rest/v1/messages?'+query,{
+headers:messageHeaders
+});
+if(!response.ok)throw new Error('Message fetch failed: '+response.status+' '+await response.text());
+const messages=await response.json();
+const known=new Set(Array.from($('list').querySelectorAll('[data-message-id]'),d=>d.dataset.messageId));
+messages.reverse().forEach(message=>{
+const id=String(message.id);
+if(!known.has(id))add(message.author,message.body,id)
+});
+$('messageStatus').textContent='';
+return true;
+}catch(error){
+console.error('Unable to load shared messages',error);
+$('messageStatus').textContent='تعذر تحميل الرسائل المشتركة. تحققي من إعداد Supabase واتصال الإنترنت.';
+return false;
+}finally{
+messagesLoading=false
+}
+};
+
+$('send').onclick=async()=>{
+const text=$('txt').value.trim();
+const passcode=$('messagePasscode').value;
+if(!text||!passcode){
+$('messageStatus').textContent='اكتبي الرسالة وكلمة السر المشتركة.';
+return
+}
+const button=$('send');
+button.disabled=true;
+$('messageStatus').textContent='جارٍ إرسال الرسالة...';
+try{
+const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/send_message',{
+method:'POST',
+headers:{...messageHeaders,'Content-Type':'application/json'},
+body:JSON.stringify({p_author:who,p_text:text,p_passcode:passcode})
+});
+if(!response.ok)throw new Error('Message submission failed: '+response.status+' '+await response.text());
+$('txt').value='';
+$('messagePasscode').value='';
+const loaded=await loadSharedMessages();
+$('messageStatus').textContent=loaded?'اترسلت رسالتك ❤️':'اترسلت الرسالة، لكن تعذر تحديث قائمة الرسائل.';
+}catch(error){
+console.error('Unable to send shared message',error);
+$('messageStatus').textContent='ماقدرناش نرسل الرسالة. تأكدي من كلمة السر وإعداد Supabase.';
+}finally{
+button.disabled=false
+}
+};
+
+loadSharedMessages();
+setInterval(loadSharedMessages,15000);
 
 $('gift').onclick=()=>{
 $('gift').classList.add('open');
